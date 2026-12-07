@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>곱셈 마스터 RPG · 천공대전</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css?v=8" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-topbar">
+    <div class="brand-wrap" id="btn-go-home" role="button" tabindex="0" title="홈 화면으로 이동">
+      <img src="./assets/icon.svg" alt="아이콘" class="brand-icon" />
+      <div>
+        <h1 class="brand-title">곱셈 마스터 RPG · 천공대전</h1>
+        <p class="brand-sub">세로셈 자릿값(한 칸 밀기) 완벽 습관화</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btn-install-pwa" class="top-btn btn-accent" hidden>📲 앱 설치</button>
+      <button type="button" id="btn-share-link" class="top-btn" title="현재 설정으로 학생/학급 공유 링크 복사">🔗 학습 링크 공유</button>
+      <button type="button" id="btn-open-codex" class="top-btn">👑 천공 영웅 도감</button>
+      <button type="button" id="btn-toggle-sound" class="top-btn" aria-label="소리 켜기/끄기">🔊 소리 켜짐</button>
+    </div>
+  </header>
+
+  <!-- ================= SCREEN 1: HOME / SETUP ================= -->
+  <main id="screen-home" class="screen-container">
+    <section class="hero-profile-banner">
+      <div class="profile-avatar" id="home-hero-svg"></div>
+      <div class="profile-info">
+        <div class="profile-badges">
+          <span class="badge-level" id="home-level-badge">Lv.1</span>
+          <span class="badge-title" id="home-hero-title">천공 견습 마도사</span>
+        </div>
+        <div class="profile-xp-bar">
+          <div class="profile-xp-fill" id="home-xp-fill"></div>
+        </div>
+        <div class="profile-stats-row">
+          <span id="home-xp-text">XP 0 / 100</span>
+          <span id="home-stat-solved">해결한 문제: 0</span>
+          <span id="home-stat-shift">자릿값 정렬 성공률: 100%</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="setup-grid">
+      <!-- Left: Difficulty & Mode -->
+      <section class="setup-card">
+        <h2 class="section-heading">1. 학습 난이도 선택</h2>
+        <div class="diff-selector" role="radiogroup" aria-label="난이도 선택">
+          <button type="button" class="diff-card active" data-diff="beginner">
+            <div class="diff-header">
+              <span class="diff-tag tag-beg">초급 · 순서 자동 완성</span>
+              <span class="diff-check">✓</span>
+            </div>
+            <strong>네모칸을 순서대로 누르기만 하면 정답 완성!</strong>
+            <p>힌트 표시 없이 올바른 세로셈 순서와 자릿값(한 칸 띄우기)에 맞춰 네모칸을 직접 눌러 완성해요.</p>
+          </button>
+
+          <button type="button" class="diff-card" data-diff="intermediate">
+            <div class="diff-header">
+              <span class="diff-tag tag-int">중급 · 위치 습관화</span>
+              <span class="diff-check">✓</span>
+            </div>
+            <strong>적을 네모칸 직접 선택 + 숫자 입력 & 즉시 교정</strong>
+            <p>어느 자리부터 적을지 직접 칸을 골라 숫자를 넣어요! 밀지 않으면 실시간 슬라이드 교정이 작동해요.</p>
+          </button>
+
+          <button type="button" class="diff-card" data-diff="advanced">
+            <div class="diff-header">
+              <span class="diff-tag tag-adv">고급 · 실전 공책</span>
+              <span class="diff-check">✓</span>
+            </div>
+            <strong>가이드 없이 직접 기입 + 사후 정밀 진단</strong>
+            <p>실제 시험지처럼 모든 과정을 스스로 다 적은 뒤 채점하고, 자릿값 실수 원인을 분석해요.</p>
+          </button>
+        </div>
+
+        <h2 class="section-heading mt-lg">2. 천공 전투 방식</h2>
+        <div class="mode-toggle-row">
+          <button type="button" class="mode-pill active" data-playmode="battle">
+            ⚔️ <strong>실시간 천공대전</strong>
+            <span>시간이 지날수록 몬스터가 공격해 체력이 닳아요!</span>
+          </button>
+          <button type="button" class="mode-pill" data-playmode="practice">
+            🌿 <strong>훈련장 연습 모드</strong>
+            <span>몬스터 시간 공격 없이 차근차근 연습 (오답 반격만 유지)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Stage & Custom Digits (2x2 ~ 5x5) -->
+      <section class="setup-card">
+        <div class="tabs-header">
+          <button type="button" class="tab-btn active" data-stagetab="campaign">☁️ 천공 8대 부유섬 (2×2 ~ 5×5)</button>
+          <button type="button" class="tab-btn" data-stagetab="custom">🎛 자유 자릿수 / 직접 출제</button>
+        </div>
+
+        <div id="panel-campaign" class="stage-list"></div>
+
+        <div id="panel-custom" class="custom-panel" hidden>
+          <div class="custom-box">
+            <h3>자릿수 자유 선택 (2자리 ~ 5자리)</h3>
+            <p class="muted-note">원하는 자릿수 조합으로 바로 천공 대전을 시작할 수 있어요.</p>
+            <div class="digit-pickers">
+              <label>
+                <span>위 숫자 (피승수)</span>
+                <select id="sel-digits-a">
+                  <option value="2">2자리 수</option>
+                  <option value="3">3자리 수</option>
+                  <option value="4">4자리 수</option>
+                  <option value="5">5자리 수</option>
+                </select>
+              </label>
+              <span class="mul-cross">×</span>
+              <label>
+                <span>아래 숫자 (승수)</span>
+                <select id="sel-digits-b">
+                  <option value="2">2자리 수</option>
+                  <option value="3">3자리 수</option>
+                  <option value="4">4자리 수</option>
+                  <option value="5">5자리 수</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" id="btn-start-custom-digits" class="primary-cta">☁️ 선택한 자릿수로 천공 출격!</button>
+          </div>
+
+          <div class="custom-box mt-md">
+            <h3>선생님 / 직접 문제 만들기</h3>
+            <p class="muted-note">예: <code>23 × 23</code> 처럼 연습하고 싶은 두 수를 직접 입력해 보세요 (10 ~ 99999).</p>
+            <div class="custom-inputs-row">
+              <input type="number" id="inp-custom-a" min="10" max="99999" value="23" placeholder="예: 23" />
+              <span class="mul-cross">×</span>
+              <input type="number" id="inp-custom-b" min="10" max="99999" value="23" placeholder="예: 23" />
+            </div>
+            <button type="button" id="btn-start-exact-problem" class="secondary-cta">🎯 이 문제로 바로 출격하기</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= SCREEN 2: SKY BATTLE + MULTIPLICATION ARENA ================= -->
+  <main id="screen-game" class="screen-game" hidden>
+    <div class="game-layout">
+      <!-- Left / Top: Sky Aerial Battle Arena + Skill Dock -->
+      <section class="battle-column">
+        <div class="battle-topbar">
+          <button type="button" id="btn-exit-stage" class="mini-btn">← 부유섬 선택</button>
+          <span id="stage-title-chip" class="stage-chip">천공 1섬</span>
+          <span id="problem-counter-chip" class="counter-chip">해결: 0 · 처치: 0</span>
+        </div>
+
+        <div id="arena-stage" class="arena-stage" data-theme="sky-meadow">
+          <canvas id="sky-vfx-canvas" class="sky-vfx-canvas"></canvas>
+
+          <div id="combo-badge" class="combo-badge" hidden>🔥 2 COMBO!</div>
+          <div id="skill-banner" class="skill-banner">☁️ 문제를 풀어 천공 스킬을 발동하세요!</div>
+
+          <div class="combatants-row">
+            <div class="combatant hero-side">
+              <div id="hero-sprite" class="sprite-holder sky-hover-hero"></div>
+              <div class="combatant-plate hero-plate">
+                <div class="plate-top">
+                  <span id="battle-hero-level" class="mini-lv">Lv.1</span>
+                  <strong id="battle-hero-name">천공 견습 마도사</strong>
+                </div>
+                <div class="bar-track hero-hp-track">
+                  <div id="battle-hero-hp-fill" class="bar-fill hero-hp-fill"></div>
+                </div>
+                <span id="battle-hero-hp-text" class="bar-label hp-label-strong">❤️ 내 체력 100 / 100</span>
+
+                <div class="bar-track xp-track">
+                  <div id="battle-xp-fill" class="bar-fill xp-fill"></div>
+                </div>
+                <span id="battle-xp-text" class="bar-label">XP 0 / 100</span>
+              </div>
+            </div>
+
+            <div class="vs-spark">⚔️</div>
+
+            <div class="combatant monster-side">
+              <div id="monster-sprite" class="sprite-holder sky-hover-monster"></div>
+              <div class="combatant-plate monster-plate">
+                <div class="plate-top">
+                  <strong id="battle-monster-name">천공 슬라임</strong>
+                </div>
+                <div class="bar-track hp-track">
+                  <div id="battle-monster-hp-fill" class="bar-fill hp-fill"></div>
+                </div>
+                <span id="battle-monster-hp-text" class="bar-label">👾 HP 170 / 170</span>
+
+                <div class="bar-track charge-track" title="시간이 지나 게이지가 가득 차면 몬스터가 공격합니다!">
+                  <div id="monster-charge-fill" class="bar-fill charge-fill"></div>
+                </div>
+                <span id="monster-charge-text" class="bar-label charge-label">⏱ 몬스터 공격까지 13.0초</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="fx-layer" class="fx-layer"></div>
+        </div>
+
+        <!-- Interactive Sky Skill Dock -->
+        <div id="skill-dock" class="skill-dock">
+          <div id="energy-orbs" class="energy-orbs-bar">
+            <span class="orb-title">⚡ 천공 에너지</span>
+            <span class="energy-orb">★</span>
+            <span class="energy-orb">★</span>
+            <span class="energy-orb">★</span>
+            <span class="orb-count">0 / 3</span>
+          </div>
+          <p class="skill-dock-hint">문제를 해결하면 ★에너지가 충전돼요! 원하는 천공 스킬을 직접 눌러 발동하세요!</p>
+
+          <div class="skill-cards-row">
+            <button type="button" class="skill-card skill-btn-locked" data-skill-id="skyBurst" data-cost="1" disabled>
+              <span class="sk-cost">★1 (Q)</span>
+              <span class="sk-icon">🔥</span>
+              <strong class="sk-name">화염 버스트</strong>
+              <small class="sk-desc">태양 광선 포격</small>
+            </button>
+
+            <button type="button" class="skill-card skill-btn-locked" data-skill-id="thunderStrike" data-cost="2" disabled>
+              <span class="sk-cost">★2 (W)</span>
+              <span class="sk-icon">⚡</span>
+              <strong class="sk-name">뇌전 낙뢰</strong>
+              <small class="sk-desc">강타 + 5초 기절</small>
+            </button>
+
+            <button type="button" class="skill-card skill-btn-locked" data-skill-id="starMeteor" data-cost="3" disabled>
+              <span class="sk-cost">★3 (E)</span>
+              <span class="sk-icon">☄️</span>
+              <strong class="sk-name">성광 메테오</strong>
+              <small class="sk-desc">대폭발 + HP회복</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Vertical Multiplication Notebook Board -->
+      <section class="board-column">
+        <div class="board-toolbar">
+          <div class="toolbar-left">
+            <span id="active-diff-badge" class="diff-badge">초급</span>
+            <label id="wrap-auto-carry" class="toggle-check" title="곱셈·덧셈 받아올림 자동 표시">
+              <input type="checkbox" id="chk-auto-carry" checked />
+              <span>올림수 자동 표시</span>
+            </label>
+            <label id="wrap-cursor-dir" class="toggle-check" hidden title="고급 모드에서 숫자 입력 후 커서 이동 방향">
+              <span>입력 방향:</span>
+              <select id="sel-adv-dir" class="mini-select">
+                <option value="left">← 오른쪽부터 (세로셈 정석)</option>
+                <option value="right">→ 왼쪽부터</option>
+                <option value="stay">고정</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" id="btn-clear-carries" class="tool-btn">올림수 비우기</button>
+            <button type="button" id="btn-clear-row" class="tool-btn" hidden>현재 줄 비우기</button>
+            <button type="button" id="btn-skip-problem" class="tool-btn">다른 문제 🔄</button>
+          </div>
+        </div>
+
+        <div id="step-guide-banner" class="step-guide"></div>
+        <div id="diagnostic-toast" class="diagnostic-toast" hidden></div>
+
+        <div class="notebook-surface">
+          <div id="grid-mount" class="grid-mount"></div>
+        </div>
+
+        <!-- Tactile Number Pad (Hidden automatically in Beginner mode!) -->
+        <div id="numpad-area" class="numpad-area">
+          <div class="numpad-grid">
+            <button type="button" class="num-key" data-num="1">1</button>
+            <button type="button" class="num-key" data-num="2">2</button>
+            <button type="button" class="num-key" data-num="3">3</button>
+            <button type="button" class="num-key" data-num="4">4</button>
+            <button type="button" class="num-key" data-num="5">5</button>
+            <button type="button" class="num-key key-zero" data-num="0">0</button>
+            <button type="button" class="num-key" data-num="6">6</button>
+            <button type="button" class="num-key" data-num="7">7</button>
+            <button type="button" class="num-key" data-num="8">8</button>
+            <button type="button" class="num-key" data-num="9">9</button>
+            <button type="button" id="btn-key-backspace" class="num-key key-erase">⌫ 지우기</button>
+          </div>
+
+          <button type="button" id="btn-submit-advanced" class="attack-submit-btn" hidden>
+            ⚡ 채점 & 천공 스킬 충전! (Enter)
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= MODAL 1: STAGE RESULT / GAME OVER REPORT ================= -->
+  <div id="modal-result" class="modal-backdrop" hidden>
+    <div class="modal-card" id="result-modal-card">
+      <div class="modal-header">
+        <span id="res-icon" class="res-icon">🏆</span>
+        <h2 id="res-title">스테이지 클리어!</h2>
+        <p id="res-subtitle">몬스터를 물리치고 자릿값 감각이 한층 성장했어요!</p>
+      </div>
+
+      <div class="report-metrics">
+        <div class="metric-box highlight-metric">
+          <span class="metric-label">자릿값 정렬(한 칸 밀기) 정확도</span>
+          <strong id="res-shift-acc" class="metric-val">100%</strong>
+          <small id="res-shift-detail">밀기 실수 0회 · 완벽해요!</small>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">해결한 문제 수</span>
+          <strong id="res-solved" class="metric-val">3문제</strong>
+          <small id="res-max-combo">최대 6 콤보</small>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">순서·계산 오답</span>
+          <strong id="res-calc-err" class="metric-val">0회</strong>
+          <small id="res-xp-gain">+120 XP 획득</small>
+        </div>
+      </div>
+
+      <div id="res-coach-advice" class="coach-advice-box"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-copy-report" class="secondary-cta">📋 학습 결과 복사</button>
+        <button type="button" id="btn-retry-stage" class="secondary-cta">🔄 다시 도전</button>
+        <button type="button" id="btn-next-stage" class="primary-cta">다음 부유섬으로 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: HERO CODEX & DATA SYNC ================= -->
+  <div id="modal-codex" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-top-close">
+        <h2>👑 천공 영웅 진화 도감 & 학습 기록 관리</h2>
+        <button type="button" id="btn-close-codex" class="icon-close">✕</button>
+      </div>
+
+      <p class="muted-note">문제를 해결하고 몬스터를 물리칠수록 레벨이 오르며 최대 체력이 늘어나고 새로운 천공 영웅으로 진화합니다!</p>
+      <div id="codex-grid" class="codex-grid"></div>
+
+      <div class="sync-box">
+        <h3>💾 학습 데이터 백업 · 연동</h3>
+        <p class="muted-note">다른 기기(태블릿·집 PC)로 성장 기록을 옮기거나 초기화할 수 있습니다.</p>
+        <div class="sync-actions">
+          <button type="button" id="btn-export-save" class="tool-btn">📤 기록 파일 다운로드(.json)</button>
+          <label class="tool-btn file-label">
+            📥 기록 파일 불러오기
+            <input type="file" id="inp-import-save" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="btn-reset-save" class="tool-btn btn-danger-outline">🗑 기록 초기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="global-toast" class="global-toast" hidden></div>
+
+  <script src="./js/mathEngine.js?v=8"></script>
+  <script src="./js/storage.js?v=8"></script>
+  <script src="./js/soundEngine.js?v=8"></script>
+  <script src="./js/gameData.js?v=8"></script>
+  <script src="./js/skyVfxCanvas.js?v=8"></script>
+  <script src="./js/battleRenderer.js?v=8"></script>
+  <script src="./js/gridController.js?v=8"></script>
+  <script src="./js/app.js?v=8"></script>
+</body>
+</html>

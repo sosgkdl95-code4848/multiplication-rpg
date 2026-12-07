@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>MathEngine Automated Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 24px; background: #0f172a; color: #f8fafc; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; font-weight: bold; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>MathEngine & Shift Diagnostic Unit Tests</h1>
+  <h2 id="summary">Running...</h2>
+  <ul id="results"></ul>
+
+  <script src="../js/mathEngine.js"></script>
+  <script>
+    (function () {
+      const ME = window.MulRPG.MathEngine;
+      const list = document.getElementById('results');
+      let passed = 0;
+      let failed = 0;
+
+      function assert(name, cond, detail) {
+        const li = document.createElement('li');
+        if (cond) {
+          passed++;
+          li.className = 'pass';
+          li.textContent = '✅ PASS: ' + name;
+        } else {
+          failed++;
+          li.className = 'fail';
+          li.textContent = '❌ FAIL: ' + name + (detail ? ' — ' + detail : '');
+        }
+        list.appendChild(li);
+      }
+
+      // 1. User's exact example: 23 x 23 = 529
+      const m23 = ME.buildGridModel(23, 23);
+      assert('23×23 totalCols === 3 (백, 십, 일)', m23.totalCols === 3, 'got ' + m23.totalCols);
+      assert('23×23 product === 529', m23.product === 529);
+      assert('23×23 Row 0 blankShift === [null, 6, 9]', JSON.stringify(m23.partialRows[0].cellsBlankShift) === '[null,6,9]');
+      assert('23×23 Row 1 withZero === [4, 6, 0]', JSON.stringify(m23.partialRows[1].cellsWithZero) === '[4,6,0]');
+      assert('23×23 Row 1 blankShift === [4, 6, null]', JSON.stringify(m23.partialRows[1].cellsBlankShift) === '[4,6,null]');
+
+      // 2. User's exact error photo: 23 x 23 -> 69 + 46 (unshifted!) = 115
+      const errPhotoDiag = ME.diagnoseFullSubmission(
+        m23,
+        [
+          [null, 6, 9],
+          [null, 4, 6] // Forgot to shift left by 1!
+        ],
+        [1, 1, 5],
+        'advanced'
+      );
+      assert(
+        'Error photo (23×23 -> 69 + 46 = 115) detected as SHIFT_ERROR on rowIndex 1',
+        !errPhotoDiag.isCorrect &&
+          errPhotoDiag.primaryError &&
+          errPhotoDiag.primaryError.type === 'SHIFT_ERROR' &&
+          errPhotoDiag.primaryError.rowIndex === 1 &&
+          errPhotoDiag.primaryError.shiftDelta === 1,
+        JSON.stringify(errPhotoDiag.primaryError)
+      );
+      assert(
+        'Error photo message notes 115 vs 529 follow-through sum',
+        errPhotoDiag.primaryError.message.includes('115') && errPhotoDiag.primaryError.message.includes('529')
+      );
+
+      // 3. Valid Advanced submission (both blank shift [4,6,null] and explicit zero [4,6,0] accepted!)
+      const okBlank = ME.diagnoseFullSubmission(m23, [[null, 6, 9], [4, 6, null]], [5, 2, 9], 'advanced');
+      const okZero = ME.diagnoseFullSubmission(m23, [[null, 6, 9], [4, 6, 0]], [5, 2, 9], 'advanced');
+      assert('23×23 valid with blank shift [4,6,null]', okBlank.isCorrect === true);
+      assert('23×23 valid with explicit zero [4,6,0]', okZero.isCorrect === true);
+
+      // 4. Tricky trailing-zero partial product: 25 x 23 -> Row 1 rawValue = 50, shifted = 500
+      const m25 = ME.buildGridModel(25, 23);
+      const diag25ShiftErr = ME.diagnoseRow(m25, 1, [null, 5, 0], 'intermediate');
+      assert(
+        '25×23 Row 1 writing [null,5,0] instead of [5,0,null] caught as SHIFT_ERROR (not confused by 0 in 50!)',
+        !diag25ShiftErr.isCorrect && diag25ShiftErr.type === 'SHIFT_ERROR' && diag25ShiftErr.shiftDelta === 1
+      );
+
+      // 5. Carry calculation check: 47 x 38 = 1786 (Row 0: 47*8=376, carry 5 above tens)
+      const m47 = ME.buildGridModel(47, 38);
+      assert('47×38 product === 1786 & totalCols === 4', m47.product === 1786 && m47.totalCols === 4);
+      assert('47×8 carry 5 above tens column (col 2)', m47.partialRows[0].mulCarries[2] === 5);
+
+      // 6. Zero inside multiplicand: 205 x 304 = 62320
+      const mZero = ME.buildGridModel(205, 304);
+      assert('205×304 === 62320', mZero.product === 62320);
+
+      // 7. Max 5-digit x 5-digit: 99999 x 99999 = 9,999,800,001 (10 cols, 5 partial rows!)
+      const mMax = ME.buildGridModel(99999, 99999);
+      assert('99999×99999 === 9999800001 & totalCols === 10', mMax.product === 9999800001 && mMax.totalCols === 10);
+      assert('99999×99999 has 5 partial rows', mMax.partialRows.length === 5);
+
+      // Simulate 5th partial row (shift 4, ×90000) shifted only by 2 instead of 4 -> shiftDelta === 2!
+      const wrong5thRow = [null, null, 8, 9, 9, 9, 9, 1, null, null]; // shifted by 2 instead of 4!
+      const diag5th = ME.diagnoseRow(mMax, 4, wrong5thRow, 'advanced');
+      assert(
+        '5×5 5th row shifted by 2 instead of 4 detected as SHIFT_ERROR with shiftDelta === 2',
+        !diag5th.isCorrect && diag5th.type === 'SHIFT_ERROR' && diag5th.shiftDelta === 2,
+        JSON.stringify(diag5th)
+      );
+
+      // 8. Random fuzz across 2x2..5x5
+      let fuzzOk = true;
+      for (let dA = 2; dA <= 5; dA++) {
+        for (let dB = 2; dB <= 5; dB++) {
+          const p = ME.generateProblem(dA, dB, { carryMode: 'normal' });
+          const gm = ME.buildGridModel(p.a, p.b);
+          const check = ME.diagnoseFullSubmission(
+            gm,
+            gm.partialRows.map((r) => r.cellsBlankShift),
+            gm.sumRow.cells,
+            'advanced'
+          );
+          if (!check.isCorrect) fuzzOk = false;
+        }
+      }
+      assert('All 16 digit combinations (2×2 through 5×5) generate & self-validate cleanly', fuzzOk);
+
+      const summary = document.getElementById('summary');
+      summary.textContent = `Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`;
+      summary.className = failed === 0 ? 'pass' : 'fail';
+      document.body.setAttribute('data-test-status', failed === 0 ? 'ALL_PASS' : 'HAS_FAIL');
+    })();
+  </script>
+</body>
+</html>

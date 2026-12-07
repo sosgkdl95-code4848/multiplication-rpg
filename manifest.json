@@ -1,0 +1,18 @@
+{
+  "name": "곱셈 마스터 RPG - 자릿값 수호대",
+  "short_name": "곱셈RPG",
+  "description": "2자리×2자리부터 5자리×5자리까지 세로셈 자릿값 밀기를 완벽하게 익히는 RPG 몬스터 대전 학습 웹앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
